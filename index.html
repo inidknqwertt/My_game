@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Belajar dan Bermain Angka Arab</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 650px;
+            min-height: 550px;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            padding: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+        }
+
+        .scene {
+            display: none;
+            flex: 1;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            height: 100%;
+            position: relative;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .scene.active {
+            display: flex;
+        }
+
+        /* Typography */
+        h1 {
+            font-size: 28px;
+            font-weight: 800;
+            line-height: 1.3;
+            color: #1e293b;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            font-size: 16px;
+            color: #64748b;
+            margin-bottom: 32px;
+            font-weight: 600;
+        }
+
+        /* Buttons */
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            width: 100%;
+            max-width: 280px;
+            z-index: 2;
+        }
+
+        .btn {
+            background: #4f46e5;
+            color: white;
+            border: none;
+            padding: 16px 32px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 16px;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.2);
+        }
+
+        .btn:hover {
+            background: #4338ca;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(79, 70, 229, 0.3);
+        }
+
+        .btn-secondary {
+            background: #0ea5e9;
+            box-shadow: 0 4px 12px rgba(14, 165, 233, 0.2);
+        }
+
+        .btn-secondary:hover {
+            background: #0284c7;
+            box-shadow: 0 6px 20px rgba(14, 165, 233, 0.3);
+        }
+
+        .back-btn {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            background: lab(76.35% -3.85 -29.91);
+            border: none;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 20px;
+            cursor: pointer;
+            color: #64748b;
+            transition: all 0.2s;
+        }
+
+        .back-btn:hover {
+            background: #4288e2;
+            color: #334155;
+        }
+
+        /* Character */
+        .character {
+            position: absolute;
+            bottom: 0;
+            left: -10px;
+            width: 100px;
+            height: auto;
+            object-fit: contain;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Header / Stats */
+        .game-header {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .badge {
+            background: #f1f5f9;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #475569;
+        }
+
+        .badge-score {
+            background: #e0e7ff;
+            color: #4338ca;
+        }
+
+        /* Materi Grid */
+        .materi-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            width: 100%;
+            max-width: 500px;
+            margin-bottom: 24px;
+        }
+
+        .materi-box {
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 16px 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.2s;
+            gap: 6px;
+        }
+
+        .materi-box:hover {
+            border-color: #cbd5e1;
+            background: #fff;
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        .m-num {
+            font-size: 42px;
+            font-weight: bold;
+            color: #1e293b;
+            line-height: 1;
+        }
+
+        .m-arab {
+            font-size: 18px;
+            font-weight: 800;
+            color: #4f46e5;
+        }
+
+        .m-text {
+            font-size: 13px;
+            font-weight: 600;
+            color: #64748b;
+        }
+
+        /* Game Area */
+        .game-card {
+            background: #f8fafc;
+            border-radius: 24px;
+            width: 100%;
+            max-width: 400px;
+            height: 160px;
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 72px;
+            font-weight: bold;
+            color: #1e293b;
+            border: 1px solid #e2e8f0;
+        }
+
+        .options-container {
+            display: flex;
+            gap: 12px;
+            width: 100%;
+            max-width: 450px;
+            justify-content: center;
+            margin-bottom: 24px;
+        }
+
+        .option-btn {
+            flex: 1;
+            background: white;
+            border: 2px solid #e2e8f0;
+            padding: 16px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #334155;
+            cursor: pointer;
+            border-radius: 16px;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.02);
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: #cbd5e1;
+            background: #f8fafc;
+            transform: translateY(-2px);
+        }
+
+        /* Navigation controls */
+        .nav-controls {
+            display: flex;
+            gap: 16px;
+            margin-top: auto;
+        }
+
+        .nav-btn {
+            background: lab(76.35% -3.85 -29.91);
+            border: none;
+            color: #475569;
+            border-radius: 50%;
+            width: 44px;
+            height: 44px;
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.2s;
+        }
+
+        .nav-btn:hover {
+            background: #4288e2;
+            color: #1e293b;
+        }
+
+        h1,
+        .subtitle,
+        .btn-group,
+        .materi-grid,
+        .game-header,
+        .game-card,
+        .options-container,
+        .nav-controls {
+            position: relative;
+            z-index: 2;
+        }
+
+        @media (max-width: 768px) {
+            .character {
+                width: 90px;
+                left: -15px;
+                bottom: 5px;
+            }
+
+            .game-container {
+                padding: 20px;
+            }
+
+            .materi-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .back-btn img,
+            .nav-btn img {
+                width: 28px;
+                height: 28px;
+                object-fit: contain;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="game-container">
+
+        <div id="scene-1" class="scene active">
+            <h1>BELAJAR & BERMAIN</h1>
+            <div class="subtitle">Mengenal Angka Arab Lebih Seru</div>
+
+            <div class="btn-group">
+                <button class="btn" onclick="goToScene('scene-2')">MATERI</button>
+                <button class="btn btn-secondary" onclick="goToScene('scene-3')">BERMAIN</button>
+            </div>
+
+            <img src="gambar/karakter.gif" alt="Karakter" class="character" onerror="this.style.display='none'">
+        </div>
+
+        <div id="scene-2" class="scene">
+            <h1>Materi Angka Arab</h1>
+            <div class="subtitle">Pahami bentuk, tulisan arab, dan cara bacanya!</div>
+
+            <div class="materi-grid">
+                <div class="materi-box">
+                    <img src="gambar/angka1.png" alt="Angka 1" style="width:100px;">
+                    <div class="m-arab">وَاحِدٌ</div>
+                    <div class="m-text">Wahid (1)</div>
+                </div>
+                <div class="materi-box">
+                    <img src="gambar/angka2.png" alt="Angka 2" style="width:100px;">
+                    <div class="m-arab">اِثْنَانِ</div>
+                    <div class="m-text">Itsnaani (2)</div>
+                </div>
+                <div class="materi-box">
+                    <img src="gambar/angka3.png" alt="Angka 1" style="width:100px;">
+                    <div class="m-arab">ثَلَاثَةٌ</div>
+                    <div class="m-text">Tsalatsatun (3)</div>
+                </div>
+                <div class="materi-box">
+                    <img src="gambar/angka4.png" alt="Angka 1" style="width:100px;">
+                    <div class="m-arab">أَرْبَعَةٌ</div>
+                    <div class="m-text">Arba'atun (4)</div>
+                </div>
+                <div class="materi-box">
+                    <img src="gambar/angka5.png" alt="Angka 1" style="width:100px;">
+                    <div class="m-arab">خَمْسَةٌ</div>
+                    <div class="m-text">Khamsatun (5)</div>
+                </div>
+                <div class="materi-box">
+                    <img src="gambar/angka6.png" alt="Angka 1" style="width:100px;">
+                    <div class="m-arab">سِتَّةٌ</div>
+                    <div class="m-text">Sittatun (6)</div>
+                </div>
+                <div class="materi-box">
+                    <img src="gambar/angka7.png" alt="Angka 7" style="width:100px;">
+                    <div class="m-arab">سَبْعَةٌ</div>
+                    <div class="m-text">Sab'atun (7)</div>
+                </div>
+
+                <div class="materi-box">
+                    <img src="gambar/angka8.png" alt="Angka 8" style="width:100px;">
+                    <div class="m-arab">ثَمَانِيَةٌ</div>
+                    <div class="m-text">Tsamaniyatun (8)</div>
+                </div>
+
+                <div class="materi-box">
+                    <img src="gambar/angka9.png" alt="Angka 9" style="width:100px;">
+                    <div class="m-arab">تِسْعَةٌ</div>
+                    <div class="m-text">Tis'atun (9)</div>
+                </div>
+
+                <div class="materi-box">
+                    <img src="gambar/angka10.png" alt="Angka 10" style="width:100px;">
+                    <div class="m-arab">عَشَرَةٌ</div>
+                    <div class="m-text">'Asyaratun (10)</div>
+                </div>
+
+                <div class="materi-box">
+                    <img src="gambar/angka11.png" alt="Angka 11" style="width:100px;">
+                    <div class="m-arab">أَحَدَ عَشَرَ</div>
+                    <div class="m-text">Ahada 'Asyar (11)</div>
+                </div>
+
+                <div class="materi-box">
+                    <img src="gambar/angka12.png" alt="Angka 12" style="width:100px;">
+                    <div class="m-arab">اِثْنَا عَشَرَ</div>
+                    <div class="m-text">Itsna 'Asyar (12)</div>
+                </div>
+
+                <div class="materi-box">
+                    <img src="gambar/angka13.png" alt="Angka 13" style="width:100px;">
+                    <div class="m-arab">ثَلَاثَةَ عَشَرَ</div>
+                    <div class="m-text">Tsalatsata 'Asyar (13)</div>
+                </div>
+
+                <div class="materi-box">
+                    <img src="gambar/angka14.png" alt="Angka 14" style="width:100px;">
+                    <div class="m-arab">أَرْبَعَةَ عَشَرَ</div>
+                    <div class="m-text">Arba'ata 'Asyar (14)</div>
+                </div>
+
+                <div class="materi-box">
+                    <img src="gambar/angka15.png" alt="Angka 15" style="width:100px;">
+                    <div class="m-arab">خَمْسَةَ عَشَرَ</div>
+                    <div class="m-text">Khamsata 'Asyar (15)</div>
+                </div>
+
+                <div class="materi-box">
+                    <img src="gambar/angka16.png" alt="Angka 16" style="width:100px;">
+                    <div class="m-arab">سِتَّةَ عَشَرَ</div>
+                    <div class="m-text">Sittata 'Asyar (16)</div>
+                </div>
+
+                <div class="materi-box">
+                    <img src="gambar/angka17.png" alt="Angka 17" style="width:100px;">
+                    <div class="m-arab">سَبْعَةَ عَشَرَ</div>
+                    <div class="m-text">Sab'ata 'Asyar (17)</div>
+                </div>
+
+                <div class="materi-box">
+                    <img src="gambar/angka18.png" alt="Angka 18" style="width:100px;">
+                    <div class="m-arab">ثَمَانِيَةَ عَشَرَ</div>
+                    <div class="m-text">Tsamaniyata 'Asyar (18)</div>
+                </div>
+
+                <div class="materi-box">
+                    <img src="gambar/angka19.png" alt="Angka 19" style="width:100px;">
+                    <div class="m-arab">تِسْعَةَ عَشَرَ</div>
+                    <div class="m-text">Tis'ata 'Asyar (19)</div>
+                </div>
+
+                <div class="materi-box">
+                    <img src="gambar/angka20.png" alt="Angka 20" style="width:100px;">
+                    <div class="m-arab">عِشْرُونَ</div>
+                    <div class="m-text">'Isyruna (20)</div>
+                </div>
+            </div>
+
+            <button class="back-btn" onclick="goToScene('scene-1')">⬅</button>
+        </div>
+
+        <div id="scene-3" class="scene">
+            <h1>Pilih Tingkat Kesulitan</h1>
+
+            <div class="btn-group">
+                <button class="btn" onclick="startGame(1)">Level 1 (Satuan)</button>
+                <button class="btn btn-secondary" onclick="startGame(2)">Level 2 (Puluhan)</button>
+            </div>
+
+            <img src="karakter.png" alt="Karakter" class="character" onerror="this.style.display='none'">
+            <button class="back-btn" onclick="goToScene('scene-1')">⬅</button>
+        </div>
+
+        <div id="scene-game" class="scene">
+            <div class="game-header">
+                <div class="badge" id="level-display">Level 1</div>
+                <div class="badge badge-score" id="score-display">Poin: 0</div>
+            </div>
+
+            <div class="game-card" id="question-box"></div>
+
+            <div class="options-container" id="options-container"></div>
+
+            <div class="nav-controls">
+                <button class="nav-btn" onclick="prevQuestion()">❮</button>
+                <button class="nav-btn" onclick="nextQuestion()">❯</button>
+            </div>
+
+            <button class="back-btn" onclick="goToScene('scene-3')">⬅</button>
+        </div>
+
+    </div>
+
+    <script>
+        const questionsList = { //menyimpan semua soal
+            1: [
+                { question: "١", options: ["Satu", "Dua", "Tiga"], answer: "Satu" },
+                { question: "٢", options: ["Satu", "Dua", "Empat"], answer: "Dua" },
+                { question: "٣", options: ["Tiga", "Lima", "Enam"], answer: "Tiga" }
+            ],
+            2: [
+                { question: "١٠", options: ["Sepuluh", "Dua Puluh", "Tiga Puluh"], answer: "Sepuluh" },
+                { question: "٢٠", options: ["Sepuluh", "Dua Puluh", "Lima Puluh"], answer: "Dua Puluh" },
+            ]
+        };
+
+        let currentLevel = 1;
+        let currentQuestionIndex = 0; //menyimpan nomor soal
+        let score = 0;
+        let answeredQuestions = []; //apakah status soal sudah di jawab
+
+        // FUNGSI MEMULAI GAME
+        function goToScene(sceneId) {
+            document.querySelectorAll('.scene').forEach(scene => scene.classList.remove('active'));
+            document.getElementById(sceneId).classList.add('active');
+        }
+
+        function startGame(level) {
+            currentLevel = level;
+            currentQuestionIndex = 0;
+            // Jika mulai dari level 1 maka reset skor
+            if (level === 1) score = 0;
+
+            // Semua soal awalnya belum dijawab (false)
+            answeredQuestions = new Array(questionsList[level].length).fill(false);
+
+            // Menampilkan informasi level dan soal
+            document.getElementById('level-display').innerText = `Level ${level} - Soal ${currentQuestionIndex + 1}/3`;
+            updateScoreDisplay();
+            loadQuestion();
+            goToScene('scene-game');
+        }
+
+        // MENAMPILKAN SOAL
+        function loadQuestion() {
+            // Mengambil data soal saat ini
+            const qData = questionsList[currentLevel][currentQuestionIndex];
+            document.getElementById('question-box').innerText = qData.question;
+            document.getElementById('level-display').innerText = `Level ${currentLevel} - Soal ${currentQuestionIndex + 1}/3`;
+
+            // Mengambil wadah pilihan jawaban
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+
+            // Membuat tombol jawaban satu per satu
+            qData.options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = opt;
+
+                // Jika soal sudah dijawab
+                if (answeredQuestions[currentQuestionIndex]) {
+                    btn.disabled = true;
+                    if (opt === qData.answer) {
+                        btn.style.background = '#def7ec';
+                        btn.style.borderColor = '#31c48d';
+                        btn.style.color = '#03543f';
+                    }
+                } else {
+                    btn.onclick = () => checkAnswer(opt, btn);
+                }
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        // CEK JAWABAN
+        function checkAnswer(selectedOption, btnElement) {
+            // Mencegah soal dijawab dua kali
+            if (answeredQuestions[currentQuestionIndex]) return;
+
+            const qData = questionsList[currentLevel][currentQuestionIndex];
+            // Menandai soal sudah dijawab
+            answeredQuestions[currentQuestionIndex] = true;
+
+            if (selectedOption === qData.answer) {
+                score += 20;
+                btnElement.style.background = '#def7ec';
+                btnElement.style.borderColor = '#31c48d';
+                btnElement.style.color = '#03543f';
+                updateScoreDisplay();
+            } else {
+                btnElement.style.background = '#fde8e8';
+                btnElement.style.borderColor = '#f8b4b4';
+                btnElement.style.color = '#9b1c1c';
+
+                const allBtns = document.querySelectorAll('.option-btn');
+                allBtns.forEach(b => {
+                    if (b.innerText === qData.answer) {
+                        b.style.background = '#def7ec';
+                        b.style.borderColor = '#31c48d';
+                        b.style.color = '#03543f';
+                    }
+                });
+            }
+
+            document.querySelectorAll('.option-btn').forEach(b => b.disabled = true);
+            setTimeout(nextQuestion, 1200);
+        }
+
+        function updateScoreDisplay() {
+            document.getElementById('score-display').innerText = `Poin: ${score}`;
+        }
+
+        // SOAL BERIKUTNYA
+        function nextQuestion() {
+            // Jika masih ada soal berikutnya
+            if (currentQuestionIndex < questionsList[currentLevel].length - 1) {
+                currentQuestionIndex++;
+                loadQuestion();
+            } else {
+                // Jika semua soal level selesai
+                if (currentLevel === 1) {
+                    alert(`Mantap! Level 1 Beres. Poin bro sekarang: ${score}. Siap-siap masuk ke Level 2!`);
+                    startGame(2);
+                } else {
+                    alert(`Keren abis! Gamenya udah tamat. Total Poin akhir bro: ${score}`);
+                    goToScene('scene-1');
+                }
+            }
+        }
+
+        // SOAL SEBELUMNYA
+        function prevQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                loadQuestion();
+            }
+        }
+    </script>
+
+</body>
+
+</html>
